@@ -6,7 +6,7 @@ const activeSection = ref<consola | 'Ver todos los juegos'>('Ver todos los juego
 const selectedGameId = ref<string | null>(null)
 
 export function useLibrary() {
-    const { biblioteca, errorBiblioteca } = useCarrito()
+    const { biblioteca } = useCarrito()
     
     const juegosAdquiridos = computed(() =>
         games.filter((game) => biblioteca.value.some((producto) => producto.id === game.id))
@@ -42,7 +42,6 @@ export function useLibrary() {
         juegosFiltrados,
         seleccionarJuego,
         juegosAdquiridos,
-        errorBiblioteca,
         juegosEnEstantes,
         juegoEnTele
     }

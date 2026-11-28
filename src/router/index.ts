@@ -8,6 +8,7 @@ import Planesview from '@/views/Planesview.vue';
 import TiendaDetalleview from '@/views/TiendaDetalleview.vue';
 import JugarDetalleview from '@/views/JugarDetalleview.vue';
 import Calendarview from '@/views/Calendarview.vue';
+import { useSesionActiva } from '@/composables/useSesionActiva';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,6 +26,13 @@ const router = createRouter({
     { path: '/tienda/:id', component: TiendaDetalleview, props: true },
     { path: '/planes/:id', component: Planesview, props: true },
   ],
+});
+
+router.beforeEach((to) => {
+  const { isAuthenticated } = useSesionActiva();
+  if (to.path.startsWith('/jugar/') && !isAuthenticated.value) {
+    return { path: '/sesion', query: { redirect: to.fullPath } };
+  }
 });
 
 export default router;

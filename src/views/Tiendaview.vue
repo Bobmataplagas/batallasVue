@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useCarrito, type productoCarrito } from '@/composables/useCarrito.ts'
 import ConsoleButtons from '@/components/ConsoleButtons.vue'
 import StoreCartSummary from '@/components/StoreCartSummary.vue'
@@ -20,16 +21,34 @@ const {
     precioTotal,
     totalCompras,
     totalRentas,
-    totalOrdenes,
+    //totalOrdenes,
     agregarProducto,
     quitarProducto,
     pagarCarrito,
 } = useCarrito()
 
+const avisoAcceso = ref('')
 const tieneProducto = (gameId: string) => carrito.value.some((producto) => producto.id === gameId)
 const estaAdquirido = (gameId: string) => biblioteca.value.some((producto) => producto.id === gameId)
 const tipoEnCarrito = (gameId: string) => carrito.value.find((producto) => producto.id === gameId)?.tipo
-const agregarAlCarrito = (game: game, tipo: productoCarrito['tipo']) => agregarProducto(game, tipo)
+
+function mostrarResultadoAcceso(resultado: ReturnType<typeof agregarProducto> | ReturnType<typeof pagarCarrito>) {
+    if (resultado === 'plan-requerido') {
+        avisoAcceso.value = 'Necesitas activar el Plan Perla o Platino para comprar.'
+    } else if (resultado === 'platino-requerido') {
+        avisoAcceso.value = 'Para rentar necesitas el Plan Platino.'
+    } else {
+        avisoAcceso.value = ''
+    }
+}
+
+function agregarAlCarrito(game: game, tipo: productoCarrito['tipo']) {
+    mostrarResultadoAcceso(agregarProducto(game, tipo))
+}
+
+function procesarPago() {
+    mostrarResultadoAcceso(pagarCarrito())
+}
 </script>
 
 <template>
@@ -37,13 +56,17 @@ const agregarAlCarrito = (game: game, tipo: productoCarrito['tipo']) => agregarP
         <ConsoleButtons v-model="activeSection" @selectSection="activeSection = $event" />
         <section class="tienda-content">
             <h1 class="store-name">Retro🪅Shop</h1>
+            <p v-if="avisoAcceso" class="access-notice" role="status">
+                {{ avisoAcceso }}
+                <button type="button" aria-label="Cerrar aviso" @click="avisoAcceso = ''">×</button>
+            </p>
             <div class="store-top-row">
                 <StoreCartSummary
                     :total-compras="totalCompras"
                     :total-rentas="totalRentas"
                     :precio-total="precioTotal"
                     :carrito-vacio="carrito.length === 0"
-                    @pay="pagarCarrito"
+                    @pay="procesarPago"
                 />
             </div>
 
@@ -139,6 +162,34 @@ const agregarAlCarrito = (game: game, tipo: productoCarrito['tipo']) => agregarP
     justify-content: space-between;
     margin-bottom: 1.4rem;
     padding-bottom: 0.7rem;
+}
+
+.access-notice {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(90%, 42rem);
+    padding: 1rem 1.2rem;
+    border: 2px solid #050505;
+    border-radius: 0.7rem;
+    background: #eef4ff;
+    color: #000000;
+    font-weight: 700;
+    z-index: 9999;
+}
+
+.access-notice button {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
 }
 
 .store-heading {

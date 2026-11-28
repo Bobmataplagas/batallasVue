@@ -10,22 +10,15 @@ export const plans: plan [] = [
     {
         id: 'perla',
         name: 'Plan Perla',
-        description: 'Ideal para comenzar a disfrutar de todos los juegos.',
-        price: 99,
-        features: ['Acceso básico', '1 jugador', 'Soporte estándar']
-    },
-    {
-        id: 'diamante',
-        name: 'Plan Diamante',
-        description: 'Perfecto para jugar con amigos y obtener más ventajas.',
-        price: 249,
-        features: ['Acceso completo', 'Hasta 3 jugadores', 'Soporte prioritario']
+        description: 'Plan gratuito, ideal para comenzar a disfrutar de todos los juegos.',
+        price: 0,
+        features: ['Acceso básico', '1 jugador', 'Solo se podrán realizar compras']
     },
     {
         id: 'platino',
         name: 'Plan Platino',
-        description: 'La mejor experiencia para grupos y jugadores frecuentes.',
-        price: 499,
-        features: ['Acceso premium', 'Hasta 5 jugadores', 'Soporte prioritario 24/7']
+        description: 'La mejor experiencia para jugadores frecuentes.',
+        price: 300,
+        features: ['Acceso premium', 'Puedes rentar en la tiena', 'Soporte prioritario 24/7', 'Personalización de video de inicio']
     }
 ] as const

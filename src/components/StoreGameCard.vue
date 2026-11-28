@@ -48,7 +48,7 @@ const emit = defineEmits<{
             </div>
             <div class="game-status-row">
                 <p v-if="inCart" class="cart-item-status">
-                    En carrito: {{ cartType === 'compra' ? 'Compra' : 'Renta' }}
+                    {{ cartType === 'compra' ? 'Compra' : 'Renta' }}
                     <button type="button" @click="emit('remove', game.id)">Quitar</button>
                 </p>
             </div>
@@ -160,8 +160,8 @@ const emit = defineEmits<{
     box-sizing: border-box;
     border: 2px solid #d7e7ff;
     border-radius: 6px;
-    background: #d6d6d6;
-    color: #263943;
+    background: #182e8f;
+    color: #ffffff;
     font-weight: 700;
     text-align: center;
 }

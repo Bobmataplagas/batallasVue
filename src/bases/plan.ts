@@ -1,10 +1,4 @@
-export interface plan {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    features: string[];
-}
+import type { plan } from '@/interfaces/plan.interface'
 
 export const plans: plan [] = [
     {

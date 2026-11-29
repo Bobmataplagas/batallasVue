@@ -15,7 +15,9 @@ import Calendar from '@/components/Calendar.vue';
     flex: 1;
     min-height: 0;
     width: 100%;
-    height: calc(100svh - 74px);
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 :global(#app:has(.calendar-view)) {

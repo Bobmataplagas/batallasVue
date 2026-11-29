@@ -11,6 +11,9 @@ export function useMembershipAccess() {
     const canRent = computed(() =>
         isAdmin.value || activePlanId.value === 'platino'
     )
+    const canAsist = computed(() =>
+        isAdmin.value || activePlanId.value === 'perla' ||activePlanId.value === 'platino'
+    )
 
-    return { canPurchase, canRent }
+    return { canPurchase, canRent, canAsist }
 }

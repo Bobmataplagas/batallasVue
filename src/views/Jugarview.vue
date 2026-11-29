@@ -10,7 +10,6 @@ const {
     juegosFiltrados,
     seleccionarJuego,
     juegosAdquiridos,
-    errorBiblioteca,
     juegosEnEstantes,
     juegoEnTele
 } = useLibrary()
@@ -26,8 +25,6 @@ const {
                     <h1>{{ activeSection === 'Ver todos los juegos' ? 'Todos los juegos' : activeSection }}</h1>
                 </div>
             </header>
-
-            <p v-if="errorBiblioteca" class="library-error" role="alert">{{ errorBiblioteca }}</p>
             
             <div v-if="juegosFiltrados.length" class="library-display">
                 <section class="tv-console" aria-label="Juego seleccionado">

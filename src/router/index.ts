@@ -30,7 +30,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const { isAuthenticated } = useSesionActiva();
-  if (to.path.startsWith('/jugar/') && !isAuthenticated.value) {
+  if (to.path.startsWith('/jugar/') || to.path.startsWith('/calendar') && !isAuthenticated.value) {
     return { path: '/sesion', query: { redirect: to.fullPath } };
   }
 });

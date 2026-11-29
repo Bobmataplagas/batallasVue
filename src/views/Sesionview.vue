@@ -10,10 +10,12 @@ const router = useRouter()
 const loginRequiredMessage = computed(() => {
     const redirect = route.query.redirect
     if (typeof redirect !== 'string') return ''
-    if (redirect.startsWith('/jugar/')) return 'Necesitas iniciar sesión antes de jugar.'
-    if (redirect.startsWith('/planes/')) return 'Necesitas iniciar sesión antes de obtener un plan.'
+    if (redirect.startsWith('/jugar/')) return 'Necesitas iniciar sesión antes de jugar'
+    if (redirect.startsWith('/calendar')) return 'Necesitas iniciar sesión antes de usar el calendario'
+    if (redirect.startsWith('/planes/')) return 'Necesitas iniciar sesión antes de obtener un plan'
     return ''
 })
+
 const {
     nombre,
     telefono,
@@ -33,7 +35,7 @@ function handleSubmit() {
 
     const redirect = route.query.redirect
     const destination =
-        typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+        typeof redirect === 'string' && redirect.startsWith('/')
             ? redirect
             : '/inicio'
     void router.replace(destination)

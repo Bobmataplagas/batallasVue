@@ -1,7 +1,12 @@
 import { computed, ref } from 'vue'
-import { plans, type plan } from '@/bases/plan'
+import { plans } from '@/bases/plan'
+import type { plan } from '@/interfaces/plan.interface'
 
 const activePlanId = ref<plan['id'] | null>(null)
+
+export function clearActivePlan() {
+    activePlanId.value = null
+}
 
 export function usePlanActive() {
     const activePlan = computed(() =>
@@ -12,5 +17,10 @@ export function usePlanActive() {
         activePlanId.value = id
     }
 
-    return { activePlanId, activePlan, activatePlan }
+    return {
+        activePlanId,
+        activePlan,
+        activatePlan,
+        clearActivePlan
+    }
 }

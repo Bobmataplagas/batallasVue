@@ -1,34 +1,44 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useSesion } from '@/composables/useSesion'
 import tomodachi from '@/assets/images/tomodachi.gif'
 
-const nombre = ref('')
-const telefono = ref('')
-const edad = ref('')
-const correo = ref('')
-const contraseña = ref('')
-const esRegistro = ref(false)
-const enviado = ref(false)
-const noenviado = ref(false)
+const route = useRoute()
+const router = useRouter()
+const loginRequiredMessage = computed(() => {
+    const redirect = route.query.redirect
+    if (typeof redirect !== 'string') return ''
+    if (redirect.startsWith('/jugar/')) return 'Necesitas iniciar sesión antes de jugar'
+    if (redirect.startsWith('/calendar')) return 'Necesitas iniciar sesión antes de usar el calendario'
+    if (redirect.startsWith('/planes/')) return 'Necesitas iniciar sesión antes de obtener un plan'
+    return ''
+})
 
-function confirmarInscripcion() {
-    const camposRequeridos = esRegistro.value
-        ? [nombre.value, telefono.value, edad.value, correo.value, contraseña.value]
-        : [correo.value, contraseña.value]
+const {
+    nombre,
+    telefono,
+    edad,
+    correo,
+    contraseña,
+    esRegistro,
+    enviado,
+    noenviado,
+    confirmarInscripcion,
+    cambiarModo
+} = useSesion()
 
-    if (camposRequeridos.some((campo) => !campo.trim())) {
-        noenviado.value = true
-    } else {
-        noenviado.value = false
-        enviado.value = true
-    }
-}
+function handleSubmit() {
+    confirmarInscripcion()
+    if (!enviado.value) return
 
-function cambiarModo() {
-    esRegistro.value = !esRegistro.value
-    noenviado.value = false
-    enviado.value = false
+    const redirect = route.query.redirect
+    const destination =
+        typeof redirect === 'string' && redirect.startsWith('/')
+            ? redirect
+            : '/inicio'
+    void router.replace(destination)
 }
 
 </script>
@@ -39,11 +49,17 @@ function cambiarModo() {
         <section class="session-card">
             <div class="text-center">
                 <h1 class="color3">{{ esRegistro ? 'Registrarse' : 'Iniciar Sesión' }}</h1>
+                <p v-if="loginRequiredMessage" class="login-required" role="status">
+                    {{ loginRequiredMessage }}
+                </p>
+                <p v-if="!esRegistro" class="login-hint">
+                    Admin: admin@retropinata.com / admin123.
+                </p>
                 <button v-if="!enviado" class="mode-toggle" type="button" @click="cambiarModo">
                     <h3 class="color4">{{ esRegistro ? '¿Ya tienes cuenta? Inicia sesión' : 'Regístrate aquí para unirte' }}</h3>
                 </button>
             </div>
-            <form v-if="!enviado" class="enrollment-form" @submit.prevent="confirmarInscripcion">
+            <form v-if="!enviado" class="enrollment-form" @submit.prevent="handleSubmit">
                 <input v-if="esRegistro" v-model="nombre" placeholder="Nombre" aria-label="Nombre">
                 <input v-if="esRegistro" v-model="telefono" placeholder="Teléfono" aria-label="Teléfono">
                 <input v-if="esRegistro" v-model="edad" placeholder="Edad" aria-label="Edad">
@@ -62,28 +78,33 @@ function cambiarModo() {
 
 <style scoped>
 .enrollment-page {
+    z-index: 3;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    max-width: 46rem;
+    min-width: 0;
+    min-height: 0;
     margin: 0 auto;
-    padding-bottom: clamp(0.5rem, 1.5vh, 1rem);
+    padding: clamp(0.75rem, 2.5vh, 2rem) clamp(0.75rem, 4vw, 2rem);
+    box-sizing: border-box;
 }
 
 .back-link {
     display: inline-block;
-    font-size: 200%;
-    color:rgb(0, 10, 153);;
-    padding-top: clamp(0.4rem, 1vh, 0.75rem);
-}
-
-.enrollment-page > .text-center {
-    margin-top: -2rem;
+    width: min(100%, 36rem);
+    margin: 0 auto 0.75rem;
+    color: rgb(0, 10, 153);
+    font-size: clamp(1rem, 2.4vw, 1.5rem);
+    line-height: 1.4;
 }
 
 .session-card {
-    width: min(80%, 36rem);
-    margin: 0.75rem auto 0;
-    padding: clamp(0rem, 0.5vw, 0.75rem);
-    padding-top: clamp(0.0rem, 0.0vw, 0.0rem);
+    width: min(100%, 36rem);
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 1.75rem);
     box-sizing: border-box;
     border: 1px solid rgba(8, 8, 8, 0.2);
     border-radius: 12px;
@@ -94,13 +115,28 @@ function cambiarModo() {
 
 .session-card > .text-center {
     margin-top: 0;
+    padding-top: 0;
 }
 
 .session-card .text-center h1 {
-    margin-top: 0;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 5vw, 2.5rem);
+}
+
+.login-hint {
+    margin: 0 0 0.75rem;
+    color: #242424;
+    font-size: clamp(0.85rem, 2.5vw, 1rem);
+}
+
+.login-required {
+    margin: 0 0 0.75rem;
+    color: #8b1e1e;
+    font-weight: 700;
 }
 
 .mode-toggle {
+    max-width: 100%;
     padding: 0;
     border: 0;
     background: transparent;
@@ -109,25 +145,25 @@ function cambiarModo() {
 
 .mode-toggle h3 {
     margin: 0;
+    font-size: clamp(0.9rem, 2.8vw, 1.2rem);
+    line-height: 1.4;
 }
 
 .enrollment-form {
-    width: 90%;
+    width: min(100%, 28rem);
     margin: 0 auto;
 }
 
 .session-card > p {
     margin: 0.5rem 0 0;
     text-align: center;
-}
-
-.notice {
-    margin-bottom: 1.5rem;
+    font-size: clamp(0.95rem, 2.8vw, 1.2rem);
 }
 
 .enrollment-form input {
     display: block;
     width: 100%;
+    min-width: 0;
     min-height: 2.4rem;
     margin: 0.2rem 0 0.55rem;
     padding: 0.45rem 0.6rem;
@@ -135,6 +171,8 @@ function cambiarModo() {
     background-color: rgba(255, 228, 196, 0.555);
     border-radius: 0.4rem;
     font: inherit;
+    font-size: clamp(0.9rem, 2.6vw, 1rem);
+    box-sizing: border-box;
 }
 
 .submit-button {
@@ -151,6 +189,7 @@ function cambiarModo() {
 
 .submit-action {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
@@ -166,18 +205,47 @@ function cambiarModo() {
     background: #aa5217
 }
 
-.sesion-view {
-    flex: 1;
-    min-height: 0;
-}
-
 :global(#app:has(.sesion-view)) {
-    height: 100svh;
-    overflow: hidden;
+    height: auto;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
     background-image: url('../assets/images/sesion.gif');
     background-position: center bottom;
     background-size: cover;
     background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+:global(#app:has(.sesion-view) .route-content) {
+    flex: 1 0 auto;
+    height: auto;
+    min-height: calc(100svh - 74px);
+}
+
+@media (max-height: 650px) {
+    .enrollment-page {
+        justify-content: flex-start;
+        padding-block: 0.75rem;
+    }
+
+    .session-card {
+        padding: 0.85rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .enrollment-page {
+        padding-inline: 0.65rem;
+    }
+
+    .session-card {
+        padding: 0.85rem;
+    }
+
+    .enrollment-form input {
+        border-width: 2px;
+    }
 }
 
 </style>

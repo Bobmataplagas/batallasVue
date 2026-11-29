@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { plans, type plan } from '@/bases/plan'
 import { usePlanActive } from '@/composables/planActive'
+import { useSesionActiva } from '@/composables/useSesionActiva'
 import { sleep } from '@/helpers/sleep'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
+const route = useRoute()
 const { activatePlan } = usePlanActive()
+const { isAuthenticated } = useSesionActiva()
 const isProcessing = ref(false)
 let isViewActive = true
 
@@ -25,6 +29,10 @@ const plan = computed(() => buscarPlan(props.id))
 
 async function payPlan() {
     if (isProcessing.value) return
+    if (!isAuthenticated.value) {
+        await router.push({ path: '/sesion', query: { redirect: route.fullPath } })
+        return
+    }
 
     activatePlan(plan.value.id)
     isProcessing.value = true
@@ -47,7 +55,7 @@ onUnmounted(() => {
                     {{ feature }}
                 </div>
             <button class="pagar-plan" type="button" @click="payPlan">
-                Simular pago y obtener {{ plan.name }}
+                Obtener {{ plan.name }}
             </button>
         </section>
     </main>

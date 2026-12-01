@@ -64,7 +64,7 @@ export function useCalendarPage() {
         const requiereHorario = nuevoEvento.categoria === 'partidas amistosas'
 
         const evento: EventoCalendario = {
-            id: crypto.randomUUID(),
+            id: (eventosCalendario.value.length + 1).toString(),
             title: nuevoEvento.title,
             date: nuevoEvento.date,
             extendedProps: {

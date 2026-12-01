@@ -17,17 +17,22 @@ export type resultadoCarrito =
     | 'carrito-vacio'
     | 'pago-completado'
 
-const bibliotecaStorageKey = 'gamebattles-biblioteca'
+// const bibliotecaStorageKey = 'gamebattles-biblioteca'
+
+// function cargarBiblioteca(): productoCarrito[] {
+//     const almacenada = localStorage.getItem(bibliotecaStorageKey)
+//     if (!almacenada) return []
+//     return JSON.parse(almacenada)
+// }
+
+//const biblioteca = ref<productoCarrito[]>(cargarBiblioteca())
 const carrito = ref<productoCarrito[]>([])
-const { canPurchase, canRent } = useMembershipAccess()
+const biblioteca = ref<productoCarrito[]>([])
 
-function cargarBiblioteca(): productoCarrito[] {
-    const almacenada = localStorage.getItem(bibliotecaStorageKey)
-    if (!almacenada) return []
-    return JSON.parse(almacenada)
-}
-
-const biblioteca = ref<productoCarrito[]>(cargarBiblioteca())
+const { 
+    canPurchase, 
+    canRent 
+} = useMembershipAccess()
 
 export function totalPrecio(productos: productoCarrito[]) {
     return productos.reduce(
@@ -52,25 +57,28 @@ export function agregarProducto(juego: game, tipo: productoCarrito['tipo']) {
         precio: juego.price,
         tipo,
     })
+
     return 'agregado'
 }
 
 export function quitarProducto(gameId: string) {
     const index = carrito.value.findIndex((producto) => producto.id === gameId)
-    if (index === -1) return
     carrito.value.splice(index, 1)
 }
 
 export function pagarCarrito() {
     if (carrito.value.length === 0) return 'carrito-vacio'
+
     if (carrito.value.some((producto) => producto.tipo === 'compra' && !canPurchase.value)) {
         return 'plan-requerido'
     }
+
     if (carrito.value.some((producto) => producto.tipo === 'renta' && !canRent.value)) {
         return 'platino-requerido'
     }
 
     const productosActualizados = [...biblioteca.value]
+
     for (const producto of carrito.value) {
         if (!productosActualizados.some((adquirido) => adquirido.id === producto.id)) {
             productosActualizados.push(producto)
@@ -79,6 +87,7 @@ export function pagarCarrito() {
 
     biblioteca.value = productosActualizados
     carrito.value.splice(0)
+
     return 'pago-completado'
 }
 

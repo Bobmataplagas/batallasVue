@@ -2,11 +2,18 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { games } from '@/interfaces/games.interface.ts'
+import { registerPlayedGame } from '@/composables/useGameNavigation'
 
 const props = defineProps<{ id: string }>()
+
 const game = computed(() =>
-    games.find((game) => game.id === props.id)
+    games.find(game => game.id === props.id)
 )
+
+if (game.value) {
+    registerPlayedGame(props.id)
+}
+
 </script>
 
 <template>

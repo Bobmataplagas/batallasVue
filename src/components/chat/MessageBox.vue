@@ -1,52 +1,107 @@
 <template>
-    <div class="bg-white p-4 flex items-center">
+    <form class="message-box" @submit.prevent="sendMessage">
       <input
         type="text"
-        placeholder="Type your message..."
-        class="flex-1 border rounded-full px-4 py-2 focus:outline-none"
+        placeholder="Escribe tu mensaje..."
+        aria-label="Escribe tu mensaje"
         v-model="message"
-        @keypress.enter="sendMessage"
+        @input="notifyTyping"
       />
-      <button
-        class="bg-blue-500 text-white rounded-full p-2 ml-2 hover:bg-blue-600 focus:outline-none" @click="sendMessage"
-      >
+      <button type="submit" aria-label="Enviar mensaje">
         <svg
-          width="20px"
-          height="20px"
+          width="20"
+          height="20"
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          stroke="#ffffff"
+          stroke="currentColor"
         >
-          <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-          <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-          <g id="SVGRepo_iconCarrier">
-            <path
-              d="M11.5003 12H5.41872M5.24634 12.7972L4.24158 15.7986C3.69128 17.4424 3.41613 18.2643 3.61359 18.7704C3.78506 19.21 4.15335 19.5432 4.6078 19.6701C5.13111 19.8161 5.92151 19.4604 7.50231 18.7491L17.6367 14.1886C19.1797 13.4942 19.9512 13.1471 20.1896 12.6648C20.3968 12.2458 20.3968 11.7541 20.1896 11.3351C19.9512 10.8529 19.1797 10.5057 17.6367 9.81135L7.48483 5.24303C5.90879 4.53382 5.12078 4.17921 4.59799 4.32468C4.14397 4.45101 3.77572 4.78336 3.60365 5.22209C3.40551 5.72728 3.67772 6.54741 4.22215 8.18767L5.24829 11.2793C5.34179 11.561 5.38855 11.7019 5.407 11.8459C5.42338 11.9738 5.42321 12.1032 5.40651 12.231C5.38768 12.375 5.34057 12.5157 5.24634 12.7972Z"
-              stroke="#ffffff"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            ></path>
-          </g>
+          <path
+            d="M11.5 12H5.42M5.25 12.8l-1 3c-.55 1.64-.83 2.46-.63 2.97.17.44.54.77.99.9.52.15 1.31-.21 2.89-.92l10.14-4.56c1.54-.69 2.31-1.04 2.55-1.52.21-.42.21-.91 0-1.33-.24-.48-1.01-.83-2.55-1.52L7.48 5.24c-1.57-.71-2.36-1.06-2.88-.92-.45.13-.82.46-.99.9-.2.5.07 1.33.62 2.97l1.03 3.09c.09.28.14.42.16.57.02.13.02.26 0 .39-.02.14-.07.28-.16.56Z"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
       </button>
-    </div>
+    </form>
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
 
 const emits = defineEmits<{
   sendMessage: [text: string]
+  typing: []
 }>();
 
 
 const message=ref('');
 
+const notifyTyping = () => {
+  if (message.value.trim()) emits('typing');
+};
+
 const sendMessage = () => {
-  if(!message.value) return;
+  if (!message.value) return;
   console.log(message.value);
-  emits('sendMessage',message.value);
+  emits('sendMessage', message.value);
   message.value='';
 };
 </script>
+
+<style scoped>
+.message-box {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(27, 29, 42, 0.98);
+}
+
+.message-box input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f5f2e8;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.message-box input::placeholder {
+  color: rgba(245, 242, 232, 0.55);
+}
+
+.message-box input:focus {
+  border-color: #70d7d1;
+  box-shadow: 0 0 0 2px rgba(112, 215, 209, 0.16);
+}
+
+.message-box button {
+  display: grid;
+  flex: 0 0 2.65rem;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 1px solid rgba(255, 201, 107, 0.55);
+  border-radius: 0.5rem;
+  background: rgba(255, 201, 107, 0.16);
+  color: #ffc96b;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.message-box button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 201, 107, 0.27);
+}
+
+.message-box button:focus-visible {
+  outline: 2px solid #70d7d1;
+  outline-offset: 2px;
+}
+</style>

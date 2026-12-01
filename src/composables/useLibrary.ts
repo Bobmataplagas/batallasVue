@@ -18,7 +18,7 @@ export function useLibrary() {
     )
     
     const seleccionarJuego = (gameId: string) => {
-        selectedGameId.value = selectedGameId.value === gameId ? null : gameId
+        selectedGameId.value = gameId 
     }
 
     const juegosPorEstante = 4
@@ -33,8 +33,7 @@ export function useLibrary() {
     })
     const juegoEnTele = computed(() =>
         juegosFiltrados.value.find((game) => game.id === selectedGameId.value)
-        ?? juegosFiltrados.value[0]
-        ?? null
+        ?? juegosFiltrados.value[0] ?? null
     )
 
     return { 

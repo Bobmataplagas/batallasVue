@@ -7,7 +7,8 @@ import play from '@/assets/images/play.png'
 import shop from '@/assets/images/Eshop logo.gif'
 import sesion from '@/assets/images/profile.png'
 import logout from '@/assets/images/logout.png'
-import type { plan } from '@/bases/plan'
+import help from '@/assets/images/help.png'
+import type { plan } from '@/interfaces/plan.interface'
 
 const props = defineProps<{
     menuOpen: boolean
@@ -19,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     closeMenu: []
     logout: []
+    toggleHelp: []
 }>()
 
 const showMenu1 = ref(false)
@@ -30,7 +32,6 @@ function closeMenu() {
 </script>
 
 <template>
-    <!-- NAVBAR DE ESCRITORIO -->
     <div class="desktop-nav nav-section nav-left">
         <RouterLink class="nav-icon icon-home" to="/inicio" aria-label="Inicio - RetroPiñata" title="Inicio">
             <img :src="home" alt="Inicio" />
@@ -69,11 +70,25 @@ function closeMenu() {
             </div>
         </div>
 
-        <button v-if="props.isAuthenticated" class="nav-icon icon-logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" @click="emit('logout')">
-            <img :src="logout" alt=""/>
+        <button
+            class="nav-icon icon-help"
+            type="button"
+            aria-label="Ayuda"
+            title="Ayuda"
+            @click="emit('toggleHelp')"
+        >
+            <img :src="help" alt="Ayuda" />
         </button>
 
-        <RouterLink v-else class="nav-icon icon-profile" to="/sesion" aria-label="Iniciar sesión" title="Iniciar sesión">
+        <button 
+            v-if="props.isAuthenticated" class="nav-icon icon-logout" type="button" 
+            aria-label="Cerrar sesión" title="Cerrar sesión" @click="emit('logout')">
+            <img :src="logout" alt="Cerrar sesión"/>
+        </button>
+
+        <RouterLink 
+            v-else class="nav-icon icon-profile" to="/sesion" 
+            aria-label="Iniciar sesión" title="Iniciar sesión">
             <img :src="sesion" alt="Iniciar sesión" />
         </RouterLink>
     </div>
@@ -209,6 +224,10 @@ function closeMenu() {
     padding-left: 10%;
 }
 
+.icon-help img {
+    transform: scale(190%);
+}
+
 .icon-logout img {
     transform: scale(204%);
     padding-bottom: 1%;
@@ -221,6 +240,7 @@ function closeMenu() {
 
 .icon-play:hover img,
 .icon-shop:hover img,
+.icon-help:hover img,
 .icon-logout:hover img {
     transform: scale(180%);
 }

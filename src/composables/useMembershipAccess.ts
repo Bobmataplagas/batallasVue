@@ -15,5 +15,9 @@ export function useMembershipAccess() {
         isAdmin.value || activePlanId.value === 'perla' ||activePlanId.value === 'platino'
     )
 
-    return { canPurchase, canRent, canAsist }
+    return { 
+        canPurchase, 
+        canRent, 
+        canAsist 
+    }
 }

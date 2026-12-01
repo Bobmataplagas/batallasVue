@@ -10,11 +10,10 @@ import planes from '@/assets/images/planes.png'
 
 import NavLinks from '@/components/NavLinks.vue'
 import { usePlanActive } from '@/composables/planActive'
-import type { plan } from '@/bases/plan'
+import type { plan } from '@/interfaces/plan.interface'
 import { useSesionActiva } from '@/composables/useSesionActiva'
 
 const menuOpen = ref(false)
-
 const router = useRouter()
 
 const {
@@ -22,7 +21,9 @@ const {
     cerrarSesion: cerrarSesionActiva
 } = useSesionActiva()
 
-const { activePlanId } = usePlanActive()
+const { 
+    activePlanId 
+} = usePlanActive()
 
 const planImages: Record<plan['id'], string> = {
     perla,
@@ -31,9 +32,7 @@ const planImages: Record<plan['id'], string> = {
 }
 
 const activePlanImage = computed(() =>
-    activePlanId.value
-        ? planImages[activePlanId.value]
-        : planes
+    activePlanId.value ? planImages[activePlanId.value] : planes
 )
 
 const emit = defineEmits<{
@@ -65,6 +64,7 @@ function cerrarSesion() {
             :is-authenticated="isAuthenticated"
             @close-menu="closeMenu"
             @logout="cerrarSesion"
+            @toggle-help="emit('toggleHelp')"
         />
 
         <div class="mobile-nav">

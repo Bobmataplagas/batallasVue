@@ -9,6 +9,7 @@ import TiendaDetalleview from '@/views/TiendaDetalleview.vue';
 import JugarDetalleview from '@/views/JugarDetalleview.vue';
 import Calendarview from '@/views/Calendarview.vue';
 import { useSesionActiva } from '@/composables/useSesionActiva';
+import { getRandomGame, lastGamePlayed } from '@/composables/useGameNavigation';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -30,8 +31,18 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const { isAuthenticated } = useSesionActiva();
-  if (to.path.startsWith('/jugar/') || to.path.startsWith('/calendar') && !isAuthenticated.value) {
+  if ((to.path.startsWith('/jugar/') || to.path.startsWith('/calendar')) && !isAuthenticated.value) {
     return { path: '/sesion', query: { redirect: to.fullPath } };
+  }
+
+  if (to.path === '/jugar/last') {
+    const gameId = lastGamePlayed();
+    return { path: gameId ? `/jugar/${gameId}` : '/jugar'};
+  }
+
+  if (to.path === '/jugar/random') {
+    const gameId = getRandomGame();
+    return { path: gameId ? `/jugar/${gameId}` : '/jugar'};
   }
 });
 
